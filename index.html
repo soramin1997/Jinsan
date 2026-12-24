@@ -52,6 +52,13 @@ svg.ic{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linec
 .bml{font-weight:700;color:var(--ink)}
 .fc:focus-within{box-shadow:inset 0 0 0 2px var(--y)}
 .fc input:focus-visible{outline:none}
+.fl{margin-top:4px}
+.fr{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.fr:first-child{border-top:0}
+.fr>span{width:78px;flex:none;font-weight:600;padding-top:11px}
+.fr .rc{flex:1;min-width:0}.fr .rw{display:flex;align-items:center;gap:10px}
+.fr .rw input{max-width:150px}.fr em{width:34px;color:var(--sub);font-style:normal}
+.fr .lst{justify-content:flex-start;gap:0 12px;min-height:0;margin-top:4px}.fr .lst:empty{display:none}
+.fr .gl{justify-content:flex-start;gap:12px}
 .hcard{background:var(--card);border-radius:22px;padding:12px 14px;margin-top:12px;font-size:14px;font-weight:700}
 .hrow{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:400}.hrow input{background:var(--field)}
 .hrow button{background:var(--y);color:var(--onY);border:0;border-radius:99px;padding:9px 18px;font-weight:700;flex:none}
@@ -262,7 +269,7 @@ function vIn(){const r=D[cur]||{};
  const val=k=>draft['i_'+k]!==undefined?draft['i_'+k]:(r[k]??'');
  return `<div class="dn"><button onclick="go(-1)" aria-label="前一天">‹</button><button class="dbtn" onclick="showPick()" aria-label="選擇日期">${cur.replace(/-/g,'/')}<span>${ic('calF',20)}</span></button><button onclick="go(1)" aria-label="後一天">›</button></div>
 
- <div class="fg">${F.map(([k,n,u])=>`<div class="fc"><label for="i_${k}">${n}</label><div class="iv"><input id="i_${k}" type="number" step="any" inputmode="decimal" value="${val(k)}"${k=='w'||k=='f'?` oninput="liveF('${k}',this.value)"`:''}>${u?`<span class="u">${u}</span>`:''}</div><div class="lst"><span>${lastVal(k)!==''?'上次 '+lastVal(k):''}</span>${k=='w'?`<span class="bml" id="bml">${bmiLine(val('w'))}</span>`:''}</div>${k=='w'||k=='f'?`<div class="gl" id="gl_${k}">${goalLine(k,val(k))}</div>`:''}</div>`).join('')}</div>
+ <div class="fl">${F.map(([k,n,u])=>`<label class="fr" for="i_${k}"><span>${n}</span><div class="rc"><div class="rw"><input id="i_${k}" type="number" step="any" inputmode="decimal" value="${val(k)}"${k=='w'||k=='f'?` oninput="liveF('${k}',this.value)"`:''}><em>${u}</em></div><div class="lst">${lastVal(k)!==''?`<span>上次 ${lastVal(k)}</span>`:''}${k=='w'?`<span class="bml" id="bml">${bmiLine(val('w'))}</span>`:''}</div>${k=='w'||k=='f'?`<div class="gl" id="gl_${k}">${goalLine(k,val(k))}</div>`:''}</div></label>`).join('')}</div>
  <div class="st" style="margin-top:16px">${ST.map(([k,i,n])=>`<button class="s${dst.includes(k)?' on':''}" onclick="tg(this,'${k}')" aria-label="${n}" title="${n}">${ic(i,22)}</button>`).join('')}</div>
  
  <button class="big" onclick="saveRec()">登錄</button>${D[cur]?'<button class="ghost" type="button" onclick="delRec()">刪除這天的紀錄</button>':''}<p id="msg"></p>`}
