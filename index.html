@@ -52,13 +52,16 @@ svg.ic{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linec
 .bml{font-weight:700;color:var(--ink)}
 .fc:focus-within{box-shadow:inset 0 0 0 2px var(--y)}
 .fc input:focus-visible{outline:none}
-.fl{margin-top:4px}
-.fr{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.fr:first-child{border-top:0}
-.fr>span{width:78px;flex:none;font-weight:600;padding-top:11px}
-.fr .rc{flex:1;min-width:0}.fr .rw{display:flex;align-items:center;gap:10px}
-.fr .rw input{max-width:150px}.fr em{width:34px;color:var(--sub);font-style:normal}
-.fr .lst{justify-content:flex-start;gap:0 12px;min-height:0;margin-top:4px}.fr .lst:empty{display:none}
-.fr .gl{justify-content:flex-start;gap:12px}
+.fl{margin-top:2px}
+.fr{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fr:focus-within{border-bottom-color:var(--y);box-shadow:0 1px 0 var(--y)}.fr input:focus-visible{outline:none}
+.fr>span{width:78px;flex:none;font-weight:600;padding-top:10px}
+.fr .rc{flex:1;min-width:0}.fr .rw{position:relative}
+.fr .rw input{width:100%;max-width:none;padding:10px 50px 10px 0;background:none;border-radius:0}
+.fr em{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--sub);font-style:normal;pointer-events:none}
+.fr .lst{display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-start;gap:0 10px;min-height:0;margin-top:4px;font-size:12px;overflow:hidden}.fr .lst:empty{display:none}
+.fr .bml:empty{display:none}
+.fr .gl{display:contents}.fr .gl b{color:var(--yd);font-weight:700}
 .hcard{background:var(--card);border-radius:22px;padding:12px 14px;margin-top:12px;font-size:14px;font-weight:700}
 .hrow{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:400}.hrow input{background:var(--field)}
 .hrow button{background:var(--y);color:var(--onY);border:0;border-radius:99px;padding:9px 18px;font-weight:700;flex:none}
@@ -204,11 +207,11 @@ function latest(k){const L=Object.keys(D).filter(x=>D[x][k]!=null).sort();if(!L.
 function baseW(){const L=wl();if(!L.length)return null;const k=L.filter(x=>x<=cur).pop()||L[L.length-1],i=L.indexOf(k);return{d:k,w:D[k].w,p:i>0?D[L[i-1]].w:null}}
 function bmi(w){const h=parseFloat(S.h);return h&&w?(w/((h/100)**2)).toFixed(1):null}
 const bmiCat=b=>b<18.5?'過輕':b<24?'正常':b<27?'過重':'肥胖';
-function bmiLine(v){if(!S.h)return '先到設定填身高算 BMI';const b=bmi(parseFloat(v));return b?`BMI ${b}・${bmiCat(b)}`:''}
-function goalLine(k,v){const g=parseFloat(k=='w'?S.g:S.gf),u=k=='w'?'kg':'%';if(!(g>0))return `<span>到設定填目標${k=='w'?'體重':'體脂'}</span>`;
- let x=parseFloat(v);if(isNaN(x))x=latest(k);if(x==null)return `<span>目標 ${g} ${u}</span>`;
+function bmiLine(v){if(!S.h)return '到設定填身高';const b=bmi(parseFloat(v));return b?`BMI ${b} ${bmiCat(b)}`:''}
+function goalLine(k,v){const g=parseFloat(k=='w'?S.g:S.gf),u=k=='w'?'kg':'%';if(!(g>0))return `<span>到設定填目標</span>`;
+ let x=parseFloat(v);if(isNaN(x))x=latest(k);if(x==null)return `<span>目標 ${g}</span>`;
  const start=k=='w'?(parseFloat(S.s)||D[wl()[0]]?.w):null,gain=k=='w'&&start!=null&&start<g,rem=gain?g-x:x-g;
- return `<span>目標 ${g} ${u}</span><b>${rem<=0.04?'已達標':'再努力 '+rem.toFixed(1)+' '+u}</b>`}
+ return `<span>目標 ${g}</span><b>${rem<=0.04?'已達標':'再努力 '+rem.toFixed(1)}</b>`}
 function liveF(k,v){if(k=='w')$('#bml').textContent=bmiLine(v);$('#gl_'+k).innerHTML=goalLine(k,v)}
 function saveH(){const v=parseFloat($('#hh').value);if(v>0){S.h=String(v);save();draw()}}
 function lastVal(k){const x=Object.keys(D).filter(y=>y<cur&&D[y][k]!=null).sort().pop();return x?D[x][k]:''}
@@ -269,7 +272,7 @@ function vIn(){const r=D[cur]||{};
  const val=k=>draft['i_'+k]!==undefined?draft['i_'+k]:(r[k]??'');
  return `<div class="dn"><button onclick="go(-1)" aria-label="前一天">‹</button><button class="dbtn" onclick="showPick()" aria-label="選擇日期">${cur.replace(/-/g,'/')}<span>${ic('calF',20)}</span></button><button onclick="go(1)" aria-label="後一天">›</button></div>
 
- <div class="fl">${F.map(([k,n,u])=>`<label class="fr" for="i_${k}"><span>${n}</span><div class="rc"><div class="rw"><input id="i_${k}" type="number" step="any" inputmode="decimal" value="${val(k)}"${k=='w'||k=='f'?` oninput="liveF('${k}',this.value)"`:''}><em>${u}</em></div><div class="lst">${lastVal(k)!==''?`<span>上次 ${lastVal(k)}</span>`:''}${k=='w'?`<span class="bml" id="bml">${bmiLine(val('w'))}</span>`:''}</div>${k=='w'||k=='f'?`<div class="gl" id="gl_${k}">${goalLine(k,val(k))}</div>`:''}</div></label>`).join('')}</div>
+ <div class="fl">${F.map(([k,n,u])=>`<label class="fr" for="i_${k}"><span>${n}</span><div class="rc"><div class="rw"><input id="i_${k}" type="number" step="any" inputmode="decimal" value="${val(k)}"${k=='w'||k=='f'?` oninput="liveF('${k}',this.value)"`:''}><em>${u}</em></div><div class="lst">${lastVal(k)!==''?`<span>上次 ${lastVal(k)}</span>`:''}${k=='w'?`<span class="bml" id="bml">${bmiLine(val('w'))}</span>`:''}${k=='w'||k=='f'?`<span class="gl" id="gl_${k}">${goalLine(k,val(k))}</span>`:''}</div></div></label>`).join('')}</div>
  <div class="st" style="margin-top:16px">${ST.map(([k,i,n])=>`<button class="s${dst.includes(k)?' on':''}" onclick="tg(this,'${k}')" aria-label="${n}" title="${n}">${ic(i,22)}</button>`).join('')}</div>
  
  <button class="big" onclick="saveRec()">登錄</button>${D[cur]?'<button class="ghost" type="button" onclick="delRec()">刪除這天的紀錄</button>':''}<p id="msg"></p>`}
